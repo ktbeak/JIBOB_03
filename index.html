@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>마산제일여자중학교 급식정보</title>
+
+  <style>
+    /* ==============================
+       기본 설정
+    ============================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #ff6b81;
+      --primary-dark: #e84a63;
+      --secondary: #fff1f4;
+      --background: #f7f8fc;
+      --card: #ffffff;
+      --text: #252837;
+      --sub-text: #6b7280;
+      --border: #e5e7eb;
+      --success: #1f9d72;
+      --danger: #e5484d;
+      --shadow: 0 16px 40px rgba(28, 32, 50, 0.1);
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 30px 16px;
+      background:
+        radial-gradient(circle at top left, #ffe4ea 0, transparent 35%),
+        radial-gradient(circle at bottom right, #e7f0ff 0, transparent 35%),
+        var(--background);
+      color: var(--text);
+      font-family:
+        Pretendard,
+        "Noto Sans KR",
+        "Apple SD Gothic Neo",
+        Arial,
+        sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    /* ==============================
+       전체 컨테이너
+    ============================== */
+    .app-container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* ==============================
+       상단 제목
+    ============================== */
+    .header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .school-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 14px;
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 107, 129, 0.2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(255, 107, 129, 0.08);
+    }
+
+    .header h1 {
+      margin-bottom: 10px;
+      font-size: clamp(26px, 5vw, 42px);
+      line-height: 1.25;
+      letter-spacing: -1.5px;
+    }
+
+    .header p {
+      color: var(--sub-text);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    /* ==============================
+       날짜 조회 영역
+    ============================== */
+    .search-card {
+      margin-bottom: 22px;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .search-label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+
+    .date-input {
+      width: 100%;
+      min-height: 54px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    .date-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(255, 107, 129, 0.12);
+    }
+
+    .search-button {
+      min-width: 130px;
+      min-height: 54px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+      );
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(232, 74, 99, 0.25);
+      transition:
+        transform 0.2s ease,
+        opacity 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .search-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(232, 74, 99, 0.3);
+    }
+
+    .search-button:active {
+      transform: translateY(0);
+    }
+
+    .search-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+      transform: none;
+    }
+
+    .quick-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .quick-button {
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--sub-text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .quick-button:hover {
+      border-color: var(--primary);
+      background: var(--secondary);
+      color: var(--primary-dark);
+    }
+
+    /* ==============================
+       상태 메시지
+    ============================== */
+    .status-card {
+      padding: 38px 20px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--card);
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .status-icon {
+      margin-bottom: 12px;
+      font-size: 44px;
+    }
+
+    .status-title {
+      margin-bottom: 8px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .status-description {
+      color: var(--sub-text);
+      line-height: 1.7;
+    }
+
+    .status-card.error .status-title {
+      color: var(--danger);
+    }
+
+    /* ==============================
+       급식 결과
+    ============================== */
+    .result-section {
+      display: none;
+    }
+
+    .meal-card {
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 26px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .meal-header {
+      position: relative;
+      padding: 28px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ff7289, #f15570);
+      color: #fff;
+    }
+
+    .meal-header::after {
+      position: absolute;
+      top: -45px;
+      right: -20px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.13);
+      content: "";
+    }
+
+    .meal-type {
+      display: inline-flex;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .meal-date {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 5px;
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .meal-school {
+      position: relative;
+      z-index: 1;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 15px;
+    }
+
+    .meal-content {
+      padding: 26px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 15px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .menu-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin-bottom: 28px;
+      list-style: none;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 58px;
+      padding: 15px;
+      border: 1px solid #f0e1e5;
+      border-radius: 15px;
+      background: #fff8fa;
+      line-height: 1.5;
+    }
+
+    .menu-number {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .menu-name {
+      word-break: keep-all;
+      font-weight: 700;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .info-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: #fafbfe;
+    }
+
+    .info-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--sub-text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .info-value {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.55;
+    }
+
+    .detail-box {
+      margin-top: 14px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .detail-box summary {
+      cursor: pointer;
+      font-weight: 900;
+      list-style: none;
+    }
+
+    .detail-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .detail-box summary::after {
+      float: right;
+      color: var(--primary-dark);
+      content: "＋";
+      font-size: 20px;
+    }
+
+    .detail-box[open] summary::after {
+      content: "－";
+    }
+
+    .detail-content {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: #4b5563;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    .allergy-notice {
+      margin-top: 22px;
+      padding: 17px;
+      border-radius: 15px;
+      background: #fff8e8;
+      color: #725719;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .allergy-notice strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .footer {
+      padding: 22px 10px 8px;
+      color: var(--sub-text);
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    /* ==============================
+       로딩 애니메이션
+    ============================== */
+    .spinner {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 16px;
+      border: 5px solid #f1d8de;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ==============================
+       반응형
+    ============================== */
+    @media (max-width: 650px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      .search-card {
+        padding: 18px;
+      }
+
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+
+      .search-button {
+        width: 100%;
+      }
+
+      .menu-list,
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .meal-header,
+      .meal-content {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app-container">
+
+    <header class="header">
+      <div class="school-badge">🍱 오늘의 학교 급식</div>
+
+      <h1>마산제일여자중학교<br>중식 급식정보</h1>
+
+      <p>
+        날짜를 선택하면 해당 날짜의 중식 메뉴를 확인할 수 있습니다.
+      </p>
+    </header>
+
+    <section class="search-card">
+      <label for="mealDate" class="search-label">
+        조회 날짜
+      </label>
+
+      <div class="search-row">
+        <input
+          type="date"
+          id="mealDate"
+          class="date-input"
+          aria-label="급식 조회 날짜"
+        >
+
+        <button
+          type="button"
+          id="searchButton"
+          class="search-button"
+        >
+          🔍 급식 조회
+        </button>
+      </div>
+
+      <div class="quick-buttons">
+        <button type="button" class="quick-button" data-offset="-1">
+          어제
+        </button>
+
+        <button type="button" class="quick-button" data-offset="0">
+          오늘
+        </button>
+
+        <button type="button" class="quick-button" data-offset="1">
+          내일
+        </button>
+      </div>
+    </section>
+
+    <section id="statusArea">
+      <div class="status-card">
+        <div class="status-icon">🥗</div>
+
+        <div class="status-title">
+          날짜를 선택해 주세요
+        </div>
+
+        <p class="status-description">
+          선택한 날짜에 등록된 중식 메뉴를 조회합니다.
+        </p>
+      </div>
+    </section>
+
+    <section id="resultSection" class="result-section">
+      <article class="meal-card">
+
+        <div class="meal-header">
+          <div class="meal-type">중식</div>
+
+          <div id="resultDate" class="meal-date">
+            -
+          </div>
+
+          <div class="meal-school">
+            마산제일여자중학교
+          </div>
+        </div>
+
+        <div class="meal-content">
+          <h2 class="section-title">
+            <span>🍽️</span>
+            오늘의 메뉴
+          </h2>
+
+          <ul id="menuList" class="menu-list"></ul>
+
+          <div class="info-grid">
+            <div class="info-card">
+              <span class="info-label">열량</span>
+              <div id="calorieInfo" class="info-value">
+                정보 없음
+              </div>
+            </div>
+
+            <div class="info-card">
+              <span class="info-label">급식 구분</span>
+              <div class="info-value">
+                중식
+              </div>
+            </div>
+          </div>
+
+          <details class="detail-box">
+            <summary>영양정보 확인</summary>
+
+            <div id="nutritionInfo" class="detail-content">
+              등록된 정보가 없습니다.
+            </div>
+          </details>
+
+          <details class="detail-box">
+            <summary>식재료 원산지 확인</summary>
+
+            <div id="originInfo" class="detail-content">
+              등록된 정보가 없습니다.
+            </div>
+          </details>
+
+          <div class="allergy-notice">
+            <strong>⚠️ 알레르기 정보 안내</strong>
+
+            메뉴 뒤의 숫자는 알레르기 유발 식재료 번호입니다.<br>
+
+            1. 난류, 2. 우유, 3. 메밀, 4. 땅콩, 5. 대두,
+            6. 밀, 7. 고등어, 8. 게, 9. 새우, 10. 돼지고기,
+            11. 복숭아, 12. 토마토, 13. 아황산류, 14. 호두,
+            15. 닭고기, 16. 쇠고기, 17. 오징어,
+            18. 조개류, 19. 잣
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      본 서비스는 나이스 교육정보 개방 포털의 급식식단정보를
+      활용합니다.<br>
+      실제 급식은 학교 사정에 따라 변경될 수 있습니다.
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    /* ========================================
+       학교 및 API 설정
+    ======================================== */
+
+    // 경상남도교육청 코드
+    const EDUCATION_OFFICE_CODE = "S10";
+
+    // 마산제일여자중학교 학교 코드
+    const SCHOOL_CODE = "9022133";
+
+    // 중식 코드
+    // 1: 조식, 2: 중식, 3: 석식
+    const LUNCH_CODE = "2";
+
+    const API_BASE_URL =
+      "https://open.neis.go.kr/hub/mealServiceDietInfo";
+
+
+    /* ========================================
+       HTML 요소
+    ======================================== */
+
+    const mealDateInput =
+      document.getElementById("mealDate");
+
+    const searchButton =
+      document.getElementById("searchButton");
+
+    const statusArea =
+      document.getElementById("statusArea");
+
+    const resultSection =
+      document.getElementById("resultSection");
+
+    const resultDate =
+      document.getElementById("resultDate");
+
+    const menuList =
+      document.getElementById("menuList");
+
+    const calorieInfo =
+      document.getElementById("calorieInfo");
+
+    const nutritionInfo =
+      document.getElementById("nutritionInfo");
+
+    const originInfo =
+      document.getElementById("originInfo");
+
+
+    /* ========================================
+       날짜 관련 함수
+    ======================================== */
+
+    /**
+     * Date 객체를 YYYY-MM-DD 형식으로 변환합니다.
+     */
+    function formatDateForInput(date) {
+      const year = date.getFullYear();
+
+      const month = String(
+        date.getMonth() + 1
+      ).padStart(2, "0");
+
+      const day = String(
+        date.getDate()
+      ).padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    }
+
+
+    /**
+     * YYYY-MM-DD 형식을 YYYYMMDD 형식으로 변환합니다.
+     */
+    function formatDateForApi(dateString) {
+      return dateString.replaceAll("-", "");
+    }
+
+
+    /**
+     * 날짜를 화면 표시용 형식으로 변환합니다.
+     * 예: 2026년 7월 16일 목요일
+     */
+    function formatDateForDisplay(dateString) {
+      const date = new Date(`${dateString}T00:00:00`);
+
+      return new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+      }).format(date);
+    }
+
+
+    /**
+     * 오늘을 기준으로 지정된 날짜 차이를 계산합니다.
+     */
+    function getDateByOffset(offset) {
+      const date = new Date();
+
+      date.setDate(date.getDate() + offset);
+
+      return formatDateForInput(date);
+    }
+
+
+    /* ========================================
+       화면 상태 처리
+    ======================================== */
+
+    function showLoading() {
+      resultSection.style.display = "none";
+
+      statusArea.style.display = "block";
+
+      statusArea.innerHTML = `
+        <div class="status-card">
+          <div class="spinner"></div>
+
+          <div class="status-title">
+            급식정보를 불러오는 중입니다
+          </div>
+
+          <p class="status-description">
+            잠시만 기다려 주세요.
+          </p>
+        </div>
+      `;
+
+      searchButton.disabled = true;
+      searchButton.textContent = "조회 중...";
+    }
+
+
+    function showMessage(
+      icon,
+      title,
+      description,
+      isError = false
+    ) {
+      resultSection.style.display = "none";
+
+      statusArea.style.display = "block";
+
+      statusArea.innerHTML = `
+        <div class="status-card ${isError ? "error" : ""}">
+          <div class="status-icon">${icon}</div>
+
+          <div class="status-title">
+            ${escapeHtml(title)}
+          </div>
+
+          <p class="status-description">
+            ${escapeHtml(description)}
+          </p>
+        </div>
+      `;
+    }
+
+
+    function resetSearchButton() {
+      searchButton.disabled = false;
+      searchButton.textContent = "🔍 급식 조회";
+    }
+
+
+    /* ========================================
+       문자열 및 데이터 처리
+    ======================================== */
+
+    /**
+     * HTML 삽입 공격을 방지합니다.
+     */
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+
+    /**
+     * NEIS 데이터의 줄바꿈 태그를 기준으로
+     * 메뉴 목록을 나눕니다.
+     */
+    function parseMenuList(menuText) {
+      if (!menuText) {
+        return [];
+      }
+
+      return menuText
+        .split(/<br\s*\/?>/gi)
+        .map(menu => menu.trim())
+        .filter(Boolean);
+    }
+
+
+    /**
+     * API 문자열 안의 HTML 줄바꿈 태그를
+     * 일반 줄바꿈으로 바꿉니다.
+     */
+    function convertBreakTags(value) {
+      if (!value) {
+        return "등록된 정보가 없습니다.";
+      }
+
+      return value
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/&lt;br\s*\/?&gt;/gi, "\n")
+        .trim();
+    }
+
+
+    /**
+     * API 응답에서 급식 데이터를 찾습니다.
+     */
+    function extractMealData(data) {
+      if (
+        !data ||
+        !Array.isArray(data.mealServiceDietInfo)
+      ) {
+        return null;
+      }
+
+      const rowSection =
+        data.mealServiceDietInfo.find(
+          item => Array.isArray(item.row)
+        );
+
+      if (!rowSection || rowSection.row.length === 0) {
+        return null;
+      }
+
+      // 중식 자료만 선택합니다.
+      return rowSection.row.find(
+        row => String(row.MMEAL_SC_CODE) === LUNCH_CODE
+      ) ?? null;
+    }
+
+
+    /* ========================================
+       결과 화면 출력
+    ======================================== */
+
+    function displayMeal(meal, selectedDate) {
+      const menus = parseMenuList(meal.DDISH_NM);
+
+      menuList.innerHTML = "";
+
+      menus.forEach((menu, index) => {
+        const item = document.createElement("li");
+
+        item.className = "menu-item";
+
+        item.innerHTML = `
+          <span class="menu-number">
+            ${index + 1}
+          </span>
+
+          <span class="menu-name">
+            ${escapeHtml(menu)}
+          </span>
+        `;
+
+        menuList.appendChild(item);
+      });
+
+      resultDate.textContent =
+        formatDateForDisplay(selectedDate);
+
+      calorieInfo.textContent =
+        meal.CAL_INFO || "정보 없음";
+
+      nutritionInfo.textContent =
+        convertBreakTags(meal.NTR_INFO);
+
+      originInfo.textContent =
+        convertBreakTags(meal.ORPLC_INFO);
+
+      statusArea.style.display = "none";
+      resultSection.style.display = "block";
+    }
+
+
+    /* ========================================
+       API 조회
+    ======================================== */
+
+    async function getMealInformation() {
+      const selectedDate = mealDateInput.value;
+
+      if (!selectedDate) {
+        showMessage(
+          "📅",
+          "날짜를 선택해 주세요",
+          "조회할 급식 날짜를 먼저 선택해야 합니다.",
+          true
+        );
+
+        return;
+      }
+
+      showLoading();
+
+      const apiDate = formatDateForApi(selectedDate);
+
+      const parameters = new URLSearchParams({
+        Type: "json",
+        pIndex: "1",
+        pSize: "10",
+        ATPT_OFCDC_SC_CODE: EDUCATION_OFFICE_CODE,
+        SD_SCHUL_CODE: SCHOOL_CODE,
+        MMEAL_SC_CODE: LUNCH_CODE,
+        MLSV_YMD: apiDate
+      });
+
+      const apiUrl =
+        `${API_BASE_URL}?${parameters.toString()}`;
+
+      try {
+        const response = await fetch(apiUrl);
+
+        if (!response.ok) {
+          throw new Error(
+            `HTTP 오류: ${response.status}`
+          );
+        }
+
+        const data = await response.json();
+
+        const meal = extractMealData(data);
+
+        if (!meal) {
+          showMessage(
+            "🏫",
+            "등록된 중식 정보가 없습니다",
+            "주말, 공휴일, 방학이거나 아직 급식자료가 등록되지 않은 날짜일 수 있습니다."
+          );
+
+          return;
+        }
+
+        displayMeal(meal, selectedDate);
+
+      } catch (error) {
+        console.error("급식정보 조회 오류:", error);
+
+        showMessage(
+          "⚠️",
+          "급식정보를 불러오지 못했습니다",
+          "인터넷 연결 상태를 확인하거나 잠시 후 다시 조회해 주세요.",
+          true
+        );
+
+      } finally {
+        resetSearchButton();
+      }
+    }
+
+
+    /* ========================================
+       이벤트 연결
+    ======================================== */
+
+    searchButton.addEventListener(
+      "click",
+      getMealInformation
+    );
+
+
+    mealDateInput.addEventListener(
+      "keydown",
+      event => {
+        if (event.key === "Enter") {
+          getMealInformation();
+        }
+      }
+    );
+
+
+    document.querySelectorAll(".quick-button")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          const offset = Number(button.dataset.offset);
+
+          mealDateInput.value =
+            getDateByOffset(offset);
+
+          getMealInformation();
+        });
+      });
+
+
+    /* ========================================
+       초기 실행
+    ======================================== */
+
+    function initializeApp() {
+      // 최초 화면은 오늘 날짜로 설정합니다.
+      mealDateInput.value = getDateByOffset(0);
+
+      // 페이지가 열리면 오늘 급식을 자동 조회합니다.
+      getMealInformation();
+    }
+
+    initializeApp();
+  </script>
+</body>
+</html>
